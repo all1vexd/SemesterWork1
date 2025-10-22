@@ -1,6 +1,7 @@
 package ru.itis.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class User {
     private Long id;
@@ -8,9 +9,9 @@ public class User {
     private String email;
     private String passwordHash;
     private String salt;
-    private LocalDate registrationDate;
+    private LocalDateTime registrationDate;
 
-    public User(Long id, String fullName, String email, String passwordHash, String salt, LocalDate registrationDate) {
+    public User(Long id, String fullName, String email, String passwordHash, String salt, LocalDateTime registrationDate) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
@@ -19,7 +20,7 @@ public class User {
         this.registrationDate = registrationDate;
     }
 
-    public User(String fullName, String email, String passwordHash, String salt, LocalDate registrationDate) {
+    public User(String fullName, String email, String passwordHash, String salt, LocalDateTime registrationDate) {
         this(null, fullName, email, passwordHash, salt, registrationDate);
     }
 
@@ -63,11 +64,11 @@ public class User {
         this.salt = salt;
     }
 
-    public LocalDate getRegistrationDate() {
+    public LocalDateTime getRegistrationDate() {
         return registrationDate;
     }
 
-    public void setRegistrationDate(LocalDate registrationDate) {
+    public void setRegistrationDate(LocalDateTime registrationDate) {
         this.registrationDate = registrationDate;
     }
 }
