@@ -46,8 +46,8 @@ public class AccountRepositoryImpl implements AccountRepository {
             DELETE FROM account WHERE id = ? AND user_id = ?;
             """;
 
-    private Properties properties;
-    private String url;
+    private final Properties properties;
+    private final String url;
 
     public AccountRepositoryImpl() {
         try {
