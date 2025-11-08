@@ -14,10 +14,9 @@ public class Transaction {
     private BigDecimal amount;
     private LocalDateTime transactionDate;
     private String description;
-    private CategoryType type;
 
     public Transaction(Long id, Long userId, Long accountId, Long categoryId, BigDecimal amount,
-                       LocalDateTime transactionDate, String description, CategoryType type) {
+                       LocalDateTime transactionDate, String description) {
         this.id = id;
         this.userId = userId;
         this.accountId = accountId;
@@ -25,18 +24,16 @@ public class Transaction {
         this.amount = amount;
         this.transactionDate = transactionDate;
         this.description = description;
-        this.type = type;
     }
 
     public Transaction(Long userId, Long accountId, Long categoryId, BigDecimal amount,
-                       LocalDateTime transactionDate, String description, CategoryType type) {
+                       LocalDateTime transactionDate, String description) {
         this.userId = userId;
         this.accountId = accountId;
         this.categoryId = categoryId;
         this.amount = amount;
         this.transactionDate = transactionDate;
         this.description = description;
-        this.type = type;
     }
 
     public Long getId() {
@@ -93,13 +90,5 @@ public class Transaction {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public CategoryType getType() {
-        return type;
-    }
-
-    public void setType(CategoryType type) {
-        this.type = type;
     }
 }
