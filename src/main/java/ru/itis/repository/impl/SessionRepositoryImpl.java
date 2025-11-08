@@ -28,8 +28,12 @@ public class SessionRepositoryImpl implements SessionRepository {
             SELECT * FROM sessions WHERE session_id = ?;
             """;
 
-    public static final String DELETE_SESSION_QUERY = """
+    private static final String DELETE_SESSION_QUERY = """
             DELETE FROM sessions WHERE session_id = ?;
+            """;
+
+    private static final String DELETE_ALL_SESSIONS_BY_USER_ID_QUERY = """
+            DELETE FROM sessions WHERE user_id = ?;
             """;
 
     private Properties properties;
@@ -92,6 +96,17 @@ public class SessionRepositoryImpl implements SessionRepository {
         try (Connection connection = DriverManager.getConnection(url, properties);
              PreparedStatement preparedStatement = connection.prepareStatement(DELETE_SESSION_QUERY)) {
             preparedStatement.setString(1, sessionId);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void deleteAllSessions(Long userId) {
+        try (Connection connection = DriverManager.getConnection(url, properties);
+             PreparedStatement preparedStatement = connection.prepareStatement(DELETE_ALL_SESSIONS_BY_USER_ID_QUERY)) {
+            preparedStatement.setLong(1, userId);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
