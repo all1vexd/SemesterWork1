@@ -1,210 +1,328 @@
-/* styles/categories.css */
-.categories-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 1rem;
+/* categories.css - Стили для страницы категорий */
+:root {
+    --primary: #8b5cf6;
+    --primary-dark: #7c3aed;
+    --income: #10b981;
+    --expense: #ef4444;
+    --light: #f8fafc;
+    --dark: #1e293b;
+    --gray: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: var(--dark);
+}
+
+.categories-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Заголовок */
+.categories-container h1 {
+    text-align: center;
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Сообщения */
+.success-message {
+    background: var(--income);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.error-message {
+    background: var(--expense);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+/* Секция создания категории */
 .create-section {
     background: white;
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 2rem;
+    border-radius: 16px;
     margin-bottom: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.create-section h2 {
+    color: var(--dark);
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Формы */
+.category-form {
+    width: 100%;
 }
 
 .form-row {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 1rem;
-    margin-bottom: 1rem;
-}
-
-.categories-lists {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-}
-
-.categories-section {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.categories-section h2 {
-    margin-bottom: 1rem;
-    color: #333;
-    border-bottom: 2px solid #e9ecef;
-    padding-bottom: 0.5rem;
-}
-
-.categories-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.category-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-    border-radius: 8px;
-    border-left: 4px solid;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.category-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.income-category {
-    background: #f0f9f0;
-    border-left-color: #27ae60;
-}
-
-.expense-category {
-    background: #fdf0f0;
-    border-left-color: #e74c3c;
-}
-
-.category-info h3 {
-    margin: 0 0 0.25rem 0;
-    font-size: 1.1rem;
-    color: #333;
-}
-
-.category-type {
-    font-size: 0.8rem;
-    color: #666;
-    font-weight: 500;
-}
-
-.category-actions .btn-delete {
-    background: #e74c3c;
-    color: white;
-    border: none;
-    padding: 0.5rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s ease;
-}
-
-.category-actions .btn-delete:hover {
-    background: #c0392b;
-}
-
-.empty-state {
-    text-align: center;
-    padding: 2rem;
-    color: #666;
-}
-
-.text-muted {
-    color: #999;
-    font-size: 0.9rem;
-}
-
-.success-message {
-    background: #d4edda;
-    color: #155724;
-    padding: 1rem;
-    border-radius: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
     margin-bottom: 1.5rem;
-    border: 1px solid #c3e6cb;
-}
-
-.error-message {
-    background: #f8d7da;
-    color: #721c24;
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    border: 1px solid #f5c6cb;
-}
-
-.btn {
-    padding: 0.75rem 1.5rem;
-    border: none;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    display: inline-block;
-    text-align: center;
-}
-
-.btn-primary {
-    background: #3498db;
-    color: white;
-}
-
-.btn-primary:hover {
-    background: #2980b9;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
-}
-
-.btn-outline {
-    background: transparent;
-    color: #3498db;
-    border: 2px solid #3498db;
-}
-
-.btn-outline:hover {
-    background: #3498db;
-    color: white;
-    transform: translateY(-2px);
 }
 
 .form-group {
-    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
 }
 
 .form-group label {
-    display: block;
+    font-weight: 600;
+    color: var(--dark);
     margin-bottom: 0.5rem;
-    color: #495057;
-    font-weight: 500;
+    font-size: 0.9rem;
 }
 
-.form-group input[type="text"],
+.form-group input,
 .form-group select {
-    width: 100%;
     padding: 0.75rem 1rem;
-    border: 2px solid #e9ecef;
+    border: 2px solid var(--border);
     border-radius: 8px;
     font-size: 1rem;
     transition: all 0.3s ease;
-    box-sizing: border-box;
+    background: white;
 }
 
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #3498db;
-    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.form-group input::placeholder {
+    color: var(--gray);
+    opacity: 0.7;
+}
+
+/* Кнопки */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-delete {
+    background: var(--expense);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+.btn-delete:hover {
+    background: #dc2626;
+    transform: scale(1.1);
+}
+
+/* Списки категорий */
+.categories-lists {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.categories-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+}
+
+.categories-section h2 {
+    color: var(--dark);
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border);
+}
+
+/* Сетка категорий */
+.categories-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+/* Карточка категории */
+.category-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.income-category {
+    background: linear-gradient(135deg, #d1fae5, #ecfdf5);
+    border-color: var(--income);
+}
+
+.expense-category {
+    background: linear-gradient(135deg, #fee2e2, #fef2f2);
+    border-color: var(--expense);
+}
+
+.category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.category-info h3 {
+    color: var(--dark);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.category-type {
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.income-category .category-type {
+    background: var(--income);
+    color: white;
+}
+
+.expense-category .category-type {
+    background: var(--expense);
+    color: white;
+}
+
+.category-actions {
+    display: flex;
+    align-items: center;
+}
+
+.category-actions form {
+    margin: 0;
+}
+
+/* Пустое состояние */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--gray);
+}
+
+.empty-state p {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.text-muted {
+    color: var(--gray);
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* Действия внизу страницы */
+.actions {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.actions .btn {
+    margin: 0 0.5rem;
 }
 
 /* Адаптивность */
-@media (max-width: 768px) {
-    .form-row {
+@media (max-width: 968px) {
+    .categories-lists {
         grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .categories-container {
+        padding: 1rem;
     }
 
-    .categories-grid {
+    .categories-container h1 {
+        font-size: 2rem;
+    }
+
+    .form-row {
         grid-template-columns: 1fr;
     }
 
@@ -218,7 +336,60 @@
         align-self: flex-end;
     }
 
-    .categories-container {
-        padding: 0.5rem;
+    .create-section,
+    .categories-section {
+        padding: 1.5rem;
     }
+}
+
+@media (max-width: 480px) {
+    .categories-container h1 {
+        font-size: 1.75rem;
+    }
+
+    .create-section h2,
+    .categories-section h2 {
+        font-size: 1.25rem;
+    }
+}
+
+/* Анимации */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.category-card {
+    animation: slideIn 0.4s ease-out;
+}
+
+.category-card:nth-child(even) {
+    animation-delay: 0.1s;
+}
+
+/* Специальные стили для иконок в заголовках */
+.categories-container h1::before {
+    content: "📂 ";
+}
+
+.create-section h2::before {
+    content: "➕ ";
+}
+
+.categories-section:nth-child(1) h2::before {
+    content: "💰 ";
+}
+
+.categories-section:nth-child(2) h2::before {
+    content: "💸 ";
+}
+
+.actions .btn-outline::before {
+    content: "← ";
 }

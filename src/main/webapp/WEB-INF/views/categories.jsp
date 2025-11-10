@@ -15,7 +15,7 @@
         </c:if>
 
         <div class="create-section">
-            <h2>➕ Новая категория</h2>
+            <h2>Новая категория</h2>
             <form action="${pageContext.request.contextPath}/categories" method="POST" class="category-form">
                 <input type="hidden" name="action" value="create">
 
@@ -116,7 +116,7 @@
         </div>
 
         <div class="actions">
-            <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-outline">← На главную</a>
+            <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-outline">На главную</a>
         </div>
     </div>
 </tag:layout>

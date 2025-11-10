@@ -16,7 +16,7 @@
         </c:if>
 
         <div class="create-section">
-            <h2>➕ Новая транзакция</h2>
+            <h2>Новая транзакция</h2>
             <form action="${pageContext.request.contextPath}/transactions" method="POST" class="transaction-form">
                 <input type="hidden"
                        name="action"

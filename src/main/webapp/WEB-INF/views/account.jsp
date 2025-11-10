@@ -13,7 +13,7 @@
     <div class="accounts-container">
         <h1>Мои счета</h1>
 
-        <c:if test="${not empty seccess}">
+        <c:if test="${not empty success}">
             <div class="success-message">${success}</div>
         </c:if>
 
@@ -50,7 +50,7 @@
                     <div class="form-group">
                         <label for="initialBalance">Начальный баланс:</label>
                         <input type="number"
-                               d="initialBalance"
+                               id="initialBalance"
                                name="initialBalance"
                                step="0.01"
                                required>

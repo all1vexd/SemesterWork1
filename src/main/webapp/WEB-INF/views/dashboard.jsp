@@ -201,10 +201,6 @@
                             <div class="action-icon">📂</div>
                             <span>Категории</span>
                         </a>
-                        <a href="${pageContext.request.contextPath}/reports" class="quick-action">
-                            <div class="action-icon">📈</div>
-                            <span>Отчеты</span>
-                        </a>
                     </div>
                 </div>
 
