@@ -15,7 +15,7 @@ public class UserRepositoryImpl implements UserRepository {
 
 
     private static final String USER_TABLE_CREATE_QUERY = """
-            CREATE TABLE users (
+            CREATE TABLE IF NOT EXISTS users (
                 id BIGSERIAL PRIMARY KEY,
                 email VARCHAR(100) NOT NULL UNIQUE,
                 password_hash VARCHAR(512) NOT NULL,
@@ -54,7 +54,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     public UserRepositoryImpl() {
         try {
-            Class.forName("org.postgres.Driver");
+            Class.forName("org.postgresql.Driver");
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
@@ -77,17 +77,21 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Long save(User user) {
         try (Connection connection = DriverManager.getConnection(url, properties);
-             PreparedStatement preparedStatement = connection.prepareStatement(ADD_USER_QUERY)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(ADD_USER_QUERY, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, user.getEmail());
             preparedStatement.setString(2, user.getPasswordHash());
             preparedStatement.setString(3, user.getSalt());
             preparedStatement.setString(4, user.getFullName());
 
-            preparedStatement.executeUpdate();
+            int affectedRows = preparedStatement.executeUpdate();
+
+            if (affectedRows == 0) {
+                throw new SQLException("Creating user failed, no rows affected.");
+            }
 
             try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
                 if (resultSet.next()) {
-                    Long id = resultSet.getLong("id");
+                    Long id = resultSet.getLong(1);
                     user.setId(id);
                     return id;
                 } else {

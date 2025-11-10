@@ -16,7 +16,7 @@ import java.util.Properties;
 public class CategoryRepositoryImpl implements CategoryRepository {
 
     private static final String CATEGORY_TABLE_CREATE_QUERY = """
-            CREATE TABLE category (
+            CREATE TABLE IF NOT EXISTS category (
                 id BIGSERIAL PRIMARY KEY,
                 user_id BIGINT NOT NULL REFERENCES users(id),
                 name VARCHAR(255) NOT NULL,
@@ -72,7 +72,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     @Override
     public Long save(Category category) {
         try (Connection connection = DriverManager.getConnection(url, properties);
-             PreparedStatement preparedStatement = connection.prepareStatement(ADD_CATEGORY_QUERY)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(ADD_CATEGORY_QUERY, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setLong(1, category.getUserId());
             preparedStatement.setString(2, category.getName());
             preparedStatement.setString(3, category.getType().name());

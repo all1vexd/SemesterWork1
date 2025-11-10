@@ -13,8 +13,18 @@ public interface TransactionService {
 
     List<Transaction> getUserTransactions(Long userId);
 
+    List<Transaction> getRecentTransactions(Long userId, int limit);
+
     BigDecimal calculateAccountBalance(Long accountId);
 
+    Map<String, BigDecimal> getCategorySpending(Long userId);
+
     Map<String, BigDecimal> getCategorySpending(Long userId, LocalDate start, LocalDate end);
+
+    void deleteTransaction(Long transactionId);
+
+    Transaction getTransaction(Long transactionId);
+
+    boolean hasTransactionsWithCategory(Long categoryId);
 
 }

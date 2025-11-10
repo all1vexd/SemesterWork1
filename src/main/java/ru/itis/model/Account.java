@@ -23,6 +23,8 @@ public class Account {
         this(null, userId, name, currency, initialBalance, currentBalance);
     }
 
+    public Account() {}
+
     public Long getId() {
         return id;
     }

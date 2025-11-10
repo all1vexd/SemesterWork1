@@ -17,12 +17,13 @@ import java.util.Properties;
 public class AccountRepositoryImpl implements AccountRepository {
 
     private static final String ACCOUNT_TABLE_CREATE_QUERY = """
-            CREATE TABLE account (
+            CREATE TABLE IF NOT EXISTS account (
                 id BIGSERIAL PRIMARY KEY,
                 user_id BIGINT NOT NULL REFERENCES users(id),
                 name VARCHAR(255) NOT NULL,
                 currency VARCHAR(10) NOT NULL,
-                initial_balance DECIMAL(19, 4) NOT NULL,
+                initial_balance DECIMAL(19, 4) NOT NULL
+            );
             """;
 
     private static final String ADD_ACCOUNT_QUERY = """
@@ -42,17 +43,14 @@ public class AccountRepositoryImpl implements AccountRepository {
             """;
 
     private static final String FIND_ACCESS_ACCOUNTS_QUERY = """
-            SELECT a.* 
+            SELECT a.*
             FROM account a
-            WHERE a.user_id = ?  -- 1. Счета, где пользователь - владелец
-            
-            UNION
-            
-            SELECT a.* 
-            FROM account a
-            JOIN user_account_link ual 
-            ON a.id = ual.account_id
-            WHERE ual.user_id = ?; -- 2. Счета, где пользователь - участник
+            WHERE a.user_id = ?
+                OR a.id IN (
+                    SELECT ual.account_id
+                    FROM user_account_link ual
+                    WHERE ual.user_id = ?
+                );
             """;
 
     private static final String ADD_PARTICIPANT_QUERY = """
@@ -91,7 +89,7 @@ public class AccountRepositoryImpl implements AccountRepository {
     @Override
     public Long save(Account account) {
         try (Connection connection = DriverManager.getConnection(url, properties);
-             PreparedStatement preparedStatement = connection.prepareStatement(ADD_ACCOUNT_QUERY)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(ADD_ACCOUNT_QUERY, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setLong(1, account.getUserId());
             preparedStatement.setString(2, account.getName());
             preparedStatement.setString(3, account.getCurrency());
@@ -99,7 +97,7 @@ public class AccountRepositoryImpl implements AccountRepository {
             preparedStatement.executeUpdate();
             try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
                 if (resultSet.next()) {
-                    Long id = resultSet.getLong("id");
+                    Long id = resultSet.getLong(1);
                     account.setId(id);
                     return id;
                 } else {

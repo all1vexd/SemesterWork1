@@ -19,6 +19,8 @@ public class Category {
         this(null, userId, name, type);
     }
 
+    public Category() {}
+
     public Long getId() {
         return id;
     }

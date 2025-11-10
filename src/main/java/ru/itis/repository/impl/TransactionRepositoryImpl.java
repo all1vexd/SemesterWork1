@@ -7,6 +7,7 @@ import ru.itis.repository.TransactionRepository;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ import java.util.Properties;
 public class TransactionRepositoryImpl implements TransactionRepository {
 
     private static final String TRANSACTION_TABLE_CREATE_QUERY = """
-            CREATE TABLE transaction (
+            CREATE TABLE IF NOT EXISTS transaction (
                 id BIGSERIAL PRIMARY KEY,
                 user_id BIGINT NOT NULL REFERENCES users(id),
                 account_id BIGINT NOT NULL REFERENCES account(id),
@@ -84,7 +85,7 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     @Override
     public Long save(Transaction transaction) {
         try (Connection connection = DriverManager.getConnection(url, properties);
-             PreparedStatement preparedStatement = connection.prepareStatement(ADD_TRANSACTION_QUERY)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(ADD_TRANSACTION_QUERY, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setLong(1, transaction.getUserId());
             preparedStatement.setLong(2, transaction.getAccountId());
             preparedStatement.setLong(3, transaction.getCategoryId());
@@ -212,14 +213,22 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     }
 
     private Transaction toTransaction(ResultSet resultSet) throws SQLException {
-        return new Transaction(
-                resultSet.getLong("id"),
-                resultSet.getLong("user_id"),
-                resultSet.getLong("account_id"),
-                resultSet.getLong("category_id"),
-                resultSet.getBigDecimal("amount"),
-                (LocalDateTime) resultSet.getObject("transaction_date"),
-                resultSet.getString("description")
-        );
+        Transaction transaction = new Transaction();
+        transaction.setId(resultSet.getLong("id"));
+        transaction.setUserId(resultSet.getLong("user_id"));
+        transaction.setAccountId(resultSet.getLong("account_id"));
+        transaction.setCategoryId(resultSet.getLong("category_id"));
+
+        BigDecimal amount = resultSet.getBigDecimal("amount");
+        transaction.setAmount(amount != null ? amount : BigDecimal.ZERO);
+
+        transaction.setDescription(resultSet.getString("description"));
+
+        java.sql.Timestamp timestamp = resultSet.getTimestamp("transaction_date");
+        if (timestamp != null) {
+            transaction.setTransactionDate(timestamp.toLocalDateTime());
+        }
+
+        return transaction;
     }
 }

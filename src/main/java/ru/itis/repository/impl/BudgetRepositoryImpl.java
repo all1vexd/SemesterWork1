@@ -16,7 +16,7 @@ import java.util.Properties;
 public class BudgetRepositoryImpl implements BudgetRepository {
 
     private static final String BUDGET_TABLE_CREATE_QUERY = """
-            CREATE TABLE budget (
+            CREATE TABLE IF NOT EXISTS budget (
                 id BIGSERIAL PRIMARY KEY,
                 user_id BIGINT NOT NULL REFERENCES users(id),
                 category_id BIGINT NOT NULL REFERENCES category(id),
@@ -78,7 +78,7 @@ public class BudgetRepositoryImpl implements BudgetRepository {
     @Override
     public Long save(Budget budget) {
         try (Connection connection = DriverManager.getConnection(url, properties);
-             PreparedStatement preparedStatement = connection.prepareStatement(ADD_BUDGET_QUERY)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(ADD_BUDGET_QUERY, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setLong(1, budget.getUserId());
             preparedStatement.setLong(2, budget.getCategoryId());
             preparedStatement.setBigDecimal(3, budget.getLimitAmount());

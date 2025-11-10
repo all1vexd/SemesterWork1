@@ -31,12 +31,26 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public Long addTransaction(Transaction transaction) {
+
+        accountRepository.findById(transaction.getAccountId())
+                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+        categoryRepository.findById(transaction.getCategoryId())
+                .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+
         return transactionRepository.save(transaction);
     }
 
     @Override
     public List<Transaction> getUserTransactions(Long userId) {
         return transactionRepository.findByUserId(userId);
+    }
+
+    @Override
+    public List<Transaction> getRecentTransactions(Long userId, int limit) {
+        return transactionRepository.findByUserId(userId).stream()
+                .sorted((t1, t2) -> t2.getTransactionDate().compareTo(t1.getTransactionDate()))
+                .limit(limit)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -72,6 +86,11 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
+    public Map<String, BigDecimal> getCategorySpending(Long userId) {
+        return getCategorySpending(userId, LocalDate.now().withDayOfMonth(1), LocalDate.now());
+    }
+
+    @Override
     public Map<String, BigDecimal> getCategorySpending(Long userId, LocalDate start, LocalDate end) {
         LocalDateTime startTime = start.atStartOfDay();
         LocalDateTime endTime = end.atTime(23, 59, 59);
@@ -101,5 +120,25 @@ public class TransactionServiceImpl implements TransactionService {
             }
         }
         return categorySpending;
+    }
+
+    @Override
+    public void deleteTransaction(Long transactionId) {
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new IllegalArgumentException("Transaction not found"));
+
+        transactionRepository.deleteById(transactionId);
+    }
+
+    @Override
+    public Transaction getTransaction(Long transactionId) {
+        return transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new IllegalArgumentException("Transaction not found"));
+    }
+
+    @Override
+    public boolean hasTransactionsWithCategory(Long categoryId) {
+        List<Transaction> transactions = transactionRepository.findByCategoryId(categoryId);
+        return !transactions.isEmpty();
     }
 }

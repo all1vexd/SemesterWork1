@@ -1,9 +1,6 @@
 package ru.itis.model;
 
-import ru.itis.enums.CategoryType;
-
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Transaction {
@@ -35,6 +32,8 @@ public class Transaction {
         this.transactionDate = transactionDate;
         this.description = description;
     }
+
+    public Transaction() {}
 
     public Long getId() {
         return id;
