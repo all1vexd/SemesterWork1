@@ -16,16 +16,6 @@ import java.util.Properties;
 
 public class AccountRepositoryImpl implements AccountRepository {
 
-    private static final String ACCOUNT_TABLE_CREATE_QUERY = """
-            CREATE TABLE IF NOT EXISTS account (
-                id BIGSERIAL PRIMARY KEY,
-                user_id BIGINT NOT NULL REFERENCES users(id),
-                name VARCHAR(255) NOT NULL,
-                currency VARCHAR(10) NOT NULL,
-                initial_balance DECIMAL(19, 4) NOT NULL
-            );
-            """;
-
     private static final String ADD_ACCOUNT_QUERY = """
             INSERT INTO account (user_id, name, currency, initial_balance) VALUES(?, ?, ?, ?);
             """;
@@ -65,11 +55,6 @@ public class AccountRepositoryImpl implements AccountRepository {
     private String url;
 
     public AccountRepositoryImpl() {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
         properties = new Properties();
         InputStream inputStream = getClass().getResourceAsStream("/application.properties");
         try {
@@ -78,12 +63,6 @@ public class AccountRepositoryImpl implements AccountRepository {
             throw new RuntimeException(e);
         }
         url = properties.getProperty("url");
-        try (Connection connection = DriverManager.getConnection(url, properties);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(ACCOUNT_TABLE_CREATE_QUERY);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override

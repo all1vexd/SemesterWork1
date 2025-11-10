@@ -13,18 +13,6 @@ import java.util.Properties;
 
 public class UserRepositoryImpl implements UserRepository {
 
-
-    private static final String USER_TABLE_CREATE_QUERY = """
-            CREATE TABLE IF NOT EXISTS users (
-                id BIGSERIAL PRIMARY KEY,
-                email VARCHAR(100) NOT NULL UNIQUE,
-                password_hash VARCHAR(512) NOT NULL,
-                salt VARCHAR(50) NOT NULL,
-                full_name VARCHAR(255) NOT NULL,
-                registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            """;
-
     private static final String ADD_USER_QUERY = """
             INSERT into users (email, password_hash, salt, full_name) VALUES(?, ?, ?, ?);
             """;
@@ -53,11 +41,6 @@ public class UserRepositoryImpl implements UserRepository {
     private String url;
 
     public UserRepositoryImpl() {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
         properties = new Properties();
         InputStream inputStream = getClass().getResourceAsStream("/application.properties");
         try {
@@ -66,12 +49,6 @@ public class UserRepositoryImpl implements UserRepository {
             throw new RuntimeException(e);
         }
         url = properties.getProperty("url");
-        try (Connection connection = DriverManager.getConnection(url, properties);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(USER_TABLE_CREATE_QUERY);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override

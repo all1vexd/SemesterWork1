@@ -1,7 +1,6 @@
 package ru.itis.service.impl;
 
 import ru.itis.model.Budget;
-import ru.itis.model.BudgetAlert;
 import ru.itis.model.Transaction;
 import ru.itis.repository.BudgetRepository;
 import ru.itis.repository.TransactionRepository;
@@ -66,10 +65,5 @@ public class BudgetServiceImpl implements BudgetService {
         Budget budget = getBudget(budgetId);
         BigDecimal budgetSpending = getBudgetSpending(budgetId);
         return budgetSpending.compareTo(budget.getLimitAmount()) > 0;
-    }
-
-    @Override
-    public List<BudgetAlert> getBudgetAlerts(Long userId) {
-        return null;
     }
 }

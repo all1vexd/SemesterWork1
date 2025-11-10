@@ -15,15 +15,6 @@ import java.util.Properties;
 
 public class CategoryRepositoryImpl implements CategoryRepository {
 
-    private static final String CATEGORY_TABLE_CREATE_QUERY = """
-            CREATE TABLE IF NOT EXISTS category (
-                id BIGSERIAL PRIMARY KEY,
-                user_id BIGINT NOT NULL REFERENCES users(id),
-                name VARCHAR(255) NOT NULL,
-                type VARCHAR(10) NOT NULL CHECK (type IN ('INCOME', 'EXPENSE'))
-            );
-            """;
-
     private static final String ADD_CATEGORY_QUERY = """
             INSERT INTO category (user_id, name, type) VALUES (?, ?, ?);
             """;
@@ -48,25 +39,13 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     private String url;
 
     public CategoryRepositoryImpl() {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
         properties = new Properties();
-        InputStream inputStream = getClass().getResourceAsStream("/application.properties");
-        try {
+        try (InputStream inputStream = getClass().getResourceAsStream("/application.properties")) {
             properties.load(inputStream);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         url = properties.getProperty("url");
-        try (Connection connection = DriverManager.getConnection(url, properties);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(CATEGORY_TABLE_CREATE_QUERY);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override

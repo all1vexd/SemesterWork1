@@ -15,17 +15,6 @@ import java.util.Properties;
 
 public class BudgetRepositoryImpl implements BudgetRepository {
 
-    private static final String BUDGET_TABLE_CREATE_QUERY = """
-            CREATE TABLE IF NOT EXISTS budget (
-                id BIGSERIAL PRIMARY KEY,
-                user_id BIGINT NOT NULL REFERENCES users(id),
-                category_id BIGINT NOT NULL REFERENCES category(id),
-                limit_amount DECIMAL(19,4) NOT NULL,
-                start_date TIMESTAMP NOT NULL,
-                end_date TIMESTAMP NOT NULL
-            );
-            """;
-
     private static final String ADD_BUDGET_QUERY = """
             INSERT INTO budget (user_id, category_id, limit_amount, start_date, end_date) VALUES (?, ?, ?, ?, ?);
             """;
@@ -54,11 +43,6 @@ public class BudgetRepositoryImpl implements BudgetRepository {
     private String url;
 
     public BudgetRepositoryImpl() {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
         properties = new Properties();
         InputStream inputStream = getClass().getResourceAsStream("/application.properties");
         try {
@@ -67,12 +51,6 @@ public class BudgetRepositoryImpl implements BudgetRepository {
             throw new RuntimeException(e);
         }
         url = properties.getProperty("url");
-        try (Connection connection = DriverManager.getConnection(url, properties);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(BUDGET_TABLE_CREATE_QUERY);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override

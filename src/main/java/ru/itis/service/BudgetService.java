@@ -1,7 +1,6 @@
 package ru.itis.service;
 
 import ru.itis.model.Budget;
-import ru.itis.model.BudgetAlert;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,5 +21,4 @@ public interface BudgetService {
 
     boolean isBudgetExceeded(Long budgetId);
 
-    List<BudgetAlert> getBudgetAlerts(Long userId);
 }

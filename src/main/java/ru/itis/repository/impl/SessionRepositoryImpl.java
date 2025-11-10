@@ -12,14 +12,6 @@ import java.util.Properties;
 
 public class SessionRepositoryImpl implements SessionRepository {
 
-    private static final String SESSION_TABLE_CREATE_QUERY = """
-            CREATE TABLE IF NOT EXISTS sessions (
-                session_id VARCHAR(50) PRIMARY KEY,
-                user_id BIGINT NOT NULL REFERENCES users(id),
-                expire_at TIMESTAMP NOT NULL
-            );
-            """;
-
     private static final String ADD_SESSION_QUERY = """
             INSERT INTO sessions (session_id, user_id, expire_at) VALUES (?, ?, ?);
             """;
@@ -40,11 +32,6 @@ public class SessionRepositoryImpl implements SessionRepository {
     private String url;
 
     public SessionRepositoryImpl() {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
         properties = new Properties();
         InputStream in = getClass().getResourceAsStream("/application.properties");
         try {
@@ -53,12 +40,6 @@ public class SessionRepositoryImpl implements SessionRepository {
             throw new RuntimeException(e);
         }
         url = properties.getProperty("url");
-        try (Connection connection = DriverManager.getConnection(url, properties);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(SESSION_TABLE_CREATE_QUERY);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override

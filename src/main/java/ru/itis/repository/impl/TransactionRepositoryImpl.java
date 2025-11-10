@@ -17,18 +17,6 @@ import java.util.Properties;
 
 public class TransactionRepositoryImpl implements TransactionRepository {
 
-    private static final String TRANSACTION_TABLE_CREATE_QUERY = """
-            CREATE TABLE IF NOT EXISTS transaction (
-                id BIGSERIAL PRIMARY KEY,
-                user_id BIGINT NOT NULL REFERENCES users(id),
-                account_id BIGINT NOT NULL REFERENCES account(id),
-                category_id BIGINT NOT NULL REFERENCES category(id),
-                amount DECIMAL(19,4) NOT NULL,
-                transaction_date TIMESTAMP NOT NULL,
-                description TEXT
-            );
-            """;
-
     private static final String ADD_TRANSACTION_QUERY = """
             INSERT INTO transaction (user_id, account_id, category_id, amount, transaction_date, description) VALUES (?, ?, ?, ?, ?, ?);
             """;
@@ -61,11 +49,6 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     private String url;
 
     public TransactionRepositoryImpl() {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
         properties = new Properties();
         InputStream inputStream = getClass().getResourceAsStream("/application.properties");
         try {
@@ -74,12 +57,6 @@ public class TransactionRepositoryImpl implements TransactionRepository {
             throw new RuntimeException(e);
         }
         url = properties.getProperty("url");
-        try (Connection connection = DriverManager.getConnection(url, properties);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(TRANSACTION_TABLE_CREATE_QUERY);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override
