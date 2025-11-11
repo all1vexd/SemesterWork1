@@ -209,6 +209,7 @@ public class TransactionServiceImpl implements TransactionService {
         transaction.setAccountId(accountId);
         transaction.setCategoryId(categoryId);
         transaction.setAmount(amount);
+        transaction.setTransactionDate(LocalDateTime.now());
 
         Long transactionId = addTransaction(transaction);
 

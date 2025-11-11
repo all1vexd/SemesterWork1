@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import ru.itis.model.Account;
+import ru.itis.model.Category;
 import ru.itis.model.Transaction;
 import ru.itis.model.User;
 import ru.itis.service.AccountService;
@@ -44,7 +45,9 @@ public class DashBoardServlet extends HttpServlet {
         BigDecimal totalBalance = accountService.calculateTotalBalance(accounts);
         List<Transaction> recentTransactions = transactionService.getRecentTransactions(user.getId(), 5);
         Map<String, BigDecimal> categorySpending = transactionService.getCategorySpending(user.getId());
+        List<Category> categories = categoryService.getUserCategories(user.getId());
 
+        req.setAttribute("categories", categories);
         req.setAttribute("user", user);
         req.setAttribute("accounts", accounts);
         req.setAttribute("totalBalance", totalBalance);

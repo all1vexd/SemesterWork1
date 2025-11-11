@@ -98,18 +98,15 @@
                     </div>
                     <div class="transactions-list">
                         <c:forEach var="transaction" items="${recentTransactions}">
-                            <%-- Безопасная обработка amount через функцию --%>
                             <c:set var="amountValue" value="${transaction.amount}" />
-                            <c:choose>
-                                <c:when test="${amountValue != null}">
-                                    <c:set var="isIncome" value="${amountValue.doubleValue() > 0}" />
-                                    <c:set var="displayAmount" value="${amountValue}" />
-                                </c:when>
-                                <c:otherwise>
-                                    <c:set var="isIncome" value="false" />
-                                    <c:set var="displayAmount" value="0" />
-                                </c:otherwise>
-                            </c:choose>
+                            <c:set var="isIncome" value="false" />
+                            <c:set var="displayAmount" value="${amountValue}" />
+
+                            <c:forEach var="category" items="${categories}">
+                                <c:if test="${category.id == transaction.categoryId}">
+                                    <c:set var="isIncome" value="${category.type == 'INCOME'}" />
+                                </c:if>
+                            </c:forEach>
 
                             <div class="transaction-item">
                                 <div class="transaction-main">
@@ -133,7 +130,7 @@
                                             +<fmt:formatNumber value="${displayAmount}" type="currency" currencyCode="RUB" />
                                         </c:when>
                                         <c:otherwise>
-                                            <fmt:formatNumber value="${displayAmount}" type="currency" currencyCode="RUB" />
+                                            -<fmt:formatNumber value="${displayAmount}" type="currency" currencyCode="RUB" />
                                         </c:otherwise>
                                     </c:choose>
                                 </div>
