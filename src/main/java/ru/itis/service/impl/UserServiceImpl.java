@@ -1,11 +1,15 @@
 package ru.itis.service.impl;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import ru.itis.exceptions.AuthException;
 import ru.itis.model.User;
 import ru.itis.repository.SessionRepository;
 import ru.itis.repository.UserRepository;
 import ru.itis.service.UserService;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -64,6 +68,38 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteAccount(Long userId) {
         userRepository.delete(userId);
+    }
+
+    @Override
+    public User handleUpdateProfile(String email, String fullName, Long userId) {
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email не может быть пустым");
+        }
+        if (fullName == null || fullName.isBlank()) {
+            throw new IllegalArgumentException("Имя не может быть пустым");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
+
+        user.setEmail(email);
+        user.setFullName(fullName);
+
+        userRepository.update(user);
+
+        return user;
+    }
+
+    @Override
+    public void handleChangePassword(String oldPassword, String newPassword, String confirmPassword, Long userId) {
+
+        if (!newPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Пароли не совпадают");
+        }
+
+        changePassword(userId, oldPassword, newPassword);
+
     }
 
     private String getPasswordHash(String saltedPassword) {

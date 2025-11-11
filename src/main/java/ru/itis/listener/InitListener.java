@@ -37,10 +37,24 @@ public class InitListener implements ServletContextListener {
         AccountRepository accountRepository = new AccountRepositoryImpl();
         CategoryRepository categoryRepository = new CategoryRepositoryImpl();
 
-        SecurityService securityService = new SecurityServiceImpl(userRepository, sessionRepository, properties);
-        TransactionService transactionService = new TransactionServiceImpl(transactionRepository, accountRepository, categoryRepository);
-        AccountService accountService = new AccountServiceImpl(accountRepository, transactionService);
-        CategoryService categoryService = new CategoryServiceImpl(categoryRepository);
+        SecurityService securityService =
+                new SecurityServiceImpl(userRepository, sessionRepository, properties);
+
+        AccountServiceImpl accountService =
+                new AccountServiceImpl(accountRepository, userRepository);
+
+        CategoryServiceImpl categoryService =
+                new CategoryServiceImpl(categoryRepository);
+
+        TransactionServiceImpl transactionService =
+                new TransactionServiceImpl(transactionRepository, accountRepository, categoryRepository);
+
+        accountService.setTransactionService(transactionService);
+        transactionService.setAccountService(accountService);
+
+        categoryService.setTransactionService(transactionService);
+        transactionService.setCategoryService(categoryService);
+
         UserService userService = new UserServiceImpl(userRepository, sessionRepository);
 
         event.getServletContext().setAttribute("securityService", securityService);

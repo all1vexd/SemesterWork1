@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="tag" tagdir="/WEB-INF/tags" %>
 
-<tag:layout title="Профиль" additional="profile.css">
+<tag:layout title="Профиль" additional="profile.css" additionalJs="profile.js">
     <div class="profile-container">
         <h1>Профиль пользователя</h1>
 
@@ -95,10 +95,7 @@
 
     <c:if test="${redirectToLogin}">
         <script>
-            console.log('Перенаправление на страницу входа через 3 секунды...');
-            setTimeout(function() {
-                window.location.href = '${pageContext.request.contextPath}/login';
-            }, 3000);
+            redirectToLogin();
         </script>
     </c:if>
 </tag:layout>

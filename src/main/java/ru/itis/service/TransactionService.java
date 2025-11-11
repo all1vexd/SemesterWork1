@@ -27,4 +27,9 @@ public interface TransactionService {
 
     boolean hasTransactionsWithCategory(Long categoryId);
 
+    Long createTransaction(String accountIdStr, String categoryIdStr,
+                           String amountStr, String description, Long userId);
+
+    void deleteTransaction(String transactionIdStr, Long userId);
+
 }

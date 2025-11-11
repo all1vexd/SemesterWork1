@@ -74,6 +74,7 @@
                 <div class="accounts-grid">
                     <c:forEach var="account" items="${accounts}">
                         <div class="account-card">
+
                             <div class="account-header">
                                 <h3>${account.name}</h3>
                                 <span class="account-currency">${account.currency}</span>
@@ -87,6 +88,59 @@
                                     Текущий: <fmt:formatNumber value="${accountBalances[account.id]}" type="currency" currencyCode="${account.currency}"/>
                                 </div>
                             </div>
+
+                            <div class="account-participants">
+
+                                <h4>Участники счета</h4>
+
+                                <c:if test="${empty participantsMap[account.id]}">
+                                    <p class="text-muted">Нет участников</p>
+                                </c:if>
+
+                                <c:if test="${not empty participantsMap[account.id]}">
+                                    <ul class="participants-list">
+                                        <c:forEach var="p" items="${participantsMap[account.id]}">
+
+                                            <li class="participant-item">
+                                                <span>${p.fullName} (${p.email})</span>
+
+                                                <c:if test="${p.id != sessionScope.user.id}">
+                                                    <form action="${pageContext.request.contextPath}/accounts"
+                                                          method="POST"
+                                                          class="remove-participant-form"
+                                                          onsubmit="return confirm('Удалить участника?')">
+
+                                                        <input type="hidden" name="action" value="removeParticipant"/>
+                                                        <input type="hidden" name="accountId" value="${account.id}">
+                                                        <input type="hidden" name="participantId" value="${p.id}">
+                                                        <button type="submit" class="btn-small btn-danger">Удалить</button>
+                                                    </form>
+                                                </c:if>
+
+                                            </li>
+
+                                        </c:forEach>
+                                    </ul>
+                                </c:if>
+
+                                <form action="${pageContext.request.contextPath}/accounts"
+                                      method="POST"
+                                      class="add-participant-form">
+
+                                    <input type="hidden" name="action" value="addParticipant"/>
+                                    <input type="hidden" name="accountId" value="${account.id}"/>
+
+                                    <input type="email"
+                                           name="email"
+                                           placeholder="Email участника"
+                                           required>
+
+                                    <button type="submit" class="btn-small btn-outline">
+                                        Добавить
+                                    </button>
+                                </form>
+                            </div>
+
 
                             <div class="account-actions">
                                 <form action="${pageContext.request.contextPath}/accounts" method="POST" class="balance-form">

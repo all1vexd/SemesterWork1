@@ -1,5 +1,7 @@
 package ru.itis.service;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import ru.itis.enums.CategoryType;
 import ru.itis.model.Category;
 
@@ -18,5 +20,9 @@ public interface CategoryService {
     void updateCategory(Category category);
 
     void deleteCategory(Long categoryId);
+
+    void createCategory(Long userId, String name, String typeStr);
+
+    void deleteCategory(Long userId, Long categoryId);
 
 }

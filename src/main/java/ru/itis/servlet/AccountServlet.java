@@ -10,6 +10,7 @@ import ru.itis.model.Account;
 import ru.itis.model.User;
 import ru.itis.service.AccountService;
 import ru.itis.service.TransactionService;
+import ru.itis.service.UserService;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -21,127 +22,83 @@ import java.util.Map;
 public class AccountServlet extends HttpServlet {
 
     private AccountService accountService;
-    private TransactionService transactionService;
+    private UserService userService;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
-        this.accountService = (AccountService) config.getServletContext().getAttribute("accountService");
-        this.transactionService = (TransactionService) config.getServletContext().getAttribute("transactionService");
+        accountService = (AccountService) config.getServletContext().getAttribute("accountService");
+        userService = (UserService) config.getServletContext().getAttribute("userService");
     }
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        User user = (User) request.getAttribute("user");
-        List<Account> accounts = accountService.getUserAccounts(user.getId());
-
-        Map<Long, BigDecimal> accountBalances = new HashMap<>();
-        for (Account account : accounts) {
-            BigDecimal currentBalance = transactionService.calculateAccountBalance(account.getId());
-            accountBalances.put(account.getId(), currentBalance);
-        }
-
-        request.setAttribute("accounts", accounts);
-        request.setAttribute("accountBalances", accountBalances);
-
-        request.getRequestDispatcher("/WEB-INF/views/account.jsp").forward(request, response);
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         User user = (User) req.getAttribute("user");
+        Long userId = user.getId();
+
+        List<Account> accounts = accountService.getAccountsForUser(userId);
+        req.setAttribute("accounts", accounts);
+
+        Map<Long, List<User>> participantsMap = new HashMap<>();
+        for (Account account : accounts) {
+            List<User> participants = accountService.getParticipants(account.getId(), userId);
+            participantsMap.put(account.getId(), participants);
+        }
+        req.setAttribute("participantsMap", participantsMap);
+
+        req.getRequestDispatcher("/WEB-INF/views/account.jsp").forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        User user = (User) req.getAttribute("user");
+
         String action = req.getParameter("action");
 
-        if ("create".equals(action)) {
-            createAccount(req, res, user);
-        } else if ("updateBalance".equals(action)) {
-            updateAccount(req, res, user);
-        } else if ("delete".equals(action)) {
-            deleteAccount(req, res, user);
-        } else {
-            doGet(req, res);
-        }
-    }
-
-    private void createAccount(HttpServletRequest req, HttpServletResponse res, User user) throws ServletException, IOException {
-        String name = req.getParameter("name");
-        String currency = req.getParameter("currency");
-        String initialBalanceStr = req.getParameter("initialBalance");
-
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Название счета не может быть пустым");
-        }
-
-        BigDecimal initialBalance;
         try {
-            initialBalance = new BigDecimal(initialBalanceStr);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Некорректная сумма начального баланса");
+            if ("create".equals(action)) {
+                accountService.handleCreateAccount(
+                        req.getParameter("name"),
+                        req.getParameter("currency"),
+                        req.getParameter("initialBalance"),
+                        user.getId()
+                );
+                req.getSession().setAttribute("success", "Счет создан!");
+            } else if ("updateBalance".equals(action)) {
+                accountService.handleUpdateBalance(
+                        req.getParameter("accountId"),
+                        req.getParameter("newBalance"),
+                        user.getId()
+                );
+                req.getSession().setAttribute("success", "Баланс обновлен!");
+            } else if ("delete".equals(action)) {
+                accountService.handleDeleteAccount(
+                        req.getParameter("accountId"),
+                        user.getId()
+                );
+                req.getSession().setAttribute("success", "Счет удалён!");
+            } else if ("addParticipant".equals(action)) {
+                accountService.handleAddParticipant(
+                        req.getParameter("accountId"),
+                        req.getParameter("email"),
+                        user.getId()
+                );
+                req.getSession().setAttribute("success", "Участник добавлен!");
+            } else if ("removeParticipant".equals(action)) {
+                accountService.handleRemoveParticipant(
+                        req.getParameter("accountId"),
+                        req.getParameter("participantId"),
+                        user.getId()
+                );
+                req.getSession().setAttribute("success", "Участник удалён!");
+            } else {
+                req.getSession().setAttribute("error", "Неизвестное действие");
+            }
+
+        } catch (Exception e) {
+            req.getSession().setAttribute("error", e.getMessage());
         }
 
-        Account account = new Account();
-        account.setUserId(user.getId());
-        account.setName(name.trim());
-        account.setCurrency(currency);
-        account.setInitialBalance(initialBalance);
-
-        accountService.createAccount(account);
-        req.setAttribute("success", "Счет успешно создан");
-
-        doGet(req, res);
-
-    }
-
-    private void updateAccount(HttpServletRequest req, HttpServletResponse res, User user) throws ServletException, IOException {
-        String accountStr = req.getParameter("accountId");
-        String newBalanceStr = req.getParameter("newBalance");
-
-        if (accountStr == null) {
-            throw new IllegalArgumentException("ID счета не указан");
-        }
-
-        Long accountId;
-        try {
-            accountId = Long.parseLong(accountStr);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Некорректный ID счета");
-        }
-
-        Account account = accountService.getAccount(accountId);
-        if (!account.getUserId().equals(user.getId())) {
-            throw new SecurityException("У вас нет доступа к этому счету");
-        }
-
-        BigDecimal newBalance;
-        try {
-            newBalance = new BigDecimal(newBalanceStr);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Некорректная сумма баланса");
-        }
-
-        accountService.updateAccountBalance(accountId, newBalance);
-        req.setAttribute("success", "Баланс счета успешно обновлен");
-
-        doGet(req, res);
-    }
-
-    private void deleteAccount(HttpServletRequest req, HttpServletResponse res, User user) throws ServletException, IOException {
-        String accountStr = req.getParameter("accountId");
-
-        if (accountStr == null) {
-            throw new IllegalArgumentException("ID счета не указан");
-        }
-
-        Long accountId;
-        try {
-            accountId = Long.parseLong(accountStr);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Некорректный ID счета");
-        }
-
-        accountService.deleteAccount(accountId);
-        req.setAttribute("success", "Счет успешно удален");
-
-        doGet(req, res);
+        resp.sendRedirect(req.getContextPath() + "/accounts");
     }
 
 }

@@ -40,7 +40,7 @@ public class DashBoardServlet extends HttpServlet {
 
         User user = (User) req.getAttribute("user");
 
-        List<Account> accounts = accountService.getUserAccounts(user.getId());
+        List<Account> accounts = accountService.getAccountsForUser(user.getId());
         BigDecimal totalBalance = accountService.calculateTotalBalance(accounts);
         List<Transaction> recentTransactions = transactionService.getRecentTransactions(user.getId(), 5);
         Map<String, BigDecimal> categorySpending = transactionService.getCategorySpending(user.getId());

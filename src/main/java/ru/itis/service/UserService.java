@@ -12,4 +12,8 @@ public interface UserService {
 
     void deleteAccount(Long userId);
 
+    User handleUpdateProfile(String email, String fullName, Long userId);
+
+    void handleChangePassword(String oldPassword, String newPassword, String confirmPassword, Long userId);
+
 }

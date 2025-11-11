@@ -4,6 +4,7 @@ import ru.itis.model.Account;
 import ru.itis.model.User;
 import ru.itis.repository.AccountRepository;
 
+import javax.lang.model.type.PrimitiveType;
 import javax.swing.text.html.Option;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,7 +18,7 @@ import java.util.Properties;
 public class AccountRepositoryImpl implements AccountRepository {
 
     private static final String ADD_ACCOUNT_QUERY = """
-            INSERT INTO account (user_id, name, currency, initial_balance) VALUES(?, ?, ?, ?);
+            INSERT INTO account (name, currency, initial_balance) VALUES(?, ?, ?);
             """;
 
     private static final String FIND_BY_ID_QUERY = """
@@ -35,12 +36,11 @@ public class AccountRepositoryImpl implements AccountRepository {
     private static final String FIND_ACCESS_ACCOUNTS_QUERY = """
             SELECT a.*
             FROM account a
-            WHERE a.user_id = ?
-                OR a.id IN (
-                    SELECT ual.account_id
-                    FROM user_account_link ual
-                    WHERE ual.user_id = ?
-                );
+            WHERE a.id IN (
+                SELECT account_id
+                FROM user_account_link
+                WHERE user_id = ?
+            );
             """;
 
     private static final String ADD_PARTICIPANT_QUERY = """
@@ -50,6 +50,23 @@ public class AccountRepositoryImpl implements AccountRepository {
     private static final String REMOVE_PARTICIPANT_QUERY = """
             DELETE FROM user_account_link WHERE account_id = ? AND user_id = ?;
             """;
+
+
+    private static final String CHECK_ACCESS_QUERY = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM user_account_link
+                WHERE user_id = ? and account_id = ?
+            );
+            """;
+
+    private static final String FIND_PARTICIPANTS_QUERY = """
+            SELECT u.*
+            FROM users u
+            JOIN user_account_link ual ON u.id = ual.user_id
+            WHERE ual.account_id = ?;
+    """;
+
 
     private Properties properties;
     private String url;
@@ -69,10 +86,9 @@ public class AccountRepositoryImpl implements AccountRepository {
     public Long save(Account account) {
         try (Connection connection = DriverManager.getConnection(url, properties);
              PreparedStatement preparedStatement = connection.prepareStatement(ADD_ACCOUNT_QUERY, Statement.RETURN_GENERATED_KEYS)) {
-            preparedStatement.setLong(1, account.getUserId());
-            preparedStatement.setString(2, account.getName());
-            preparedStatement.setString(3, account.getCurrency());
-            preparedStatement.setBigDecimal(4, account.getInitialBalance());
+            preparedStatement.setString(1, account.getName());
+            preparedStatement.setString(2, account.getCurrency());
+            preparedStatement.setBigDecimal(3, account.getInitialBalance());
             preparedStatement.executeUpdate();
             try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
                 if (resultSet.next()) {
@@ -109,7 +125,6 @@ public class AccountRepositoryImpl implements AccountRepository {
         try (Connection connection = DriverManager.getConnection(url, properties);
              PreparedStatement preparedStatement = connection.prepareStatement(FIND_ACCESS_ACCOUNTS_QUERY)) {
             preparedStatement.setLong(1, userId);
-            preparedStatement.setLong(2, userId);
             List<Account> accounts = new ArrayList<>();
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
@@ -171,14 +186,65 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
+    @Override
+    public List<User> findParticipants(Long accountId) {
+        try (Connection connection = DriverManager.getConnection(url, properties);
+             PreparedStatement preparedStatement = connection.prepareStatement(FIND_PARTICIPANTS_QUERY)) {
+
+            preparedStatement.setLong(1, accountId);
+
+            List<User> participants = new ArrayList<>();
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    participants.add(toUser(resultSet));
+                }
+            }
+
+            return participants;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public boolean userHasAccess(Long userId, Long accountId) {
+        try (Connection connection = DriverManager.getConnection(url, properties);
+             PreparedStatement preparedStatement = connection.prepareStatement(CHECK_ACCESS_QUERY)) {
+
+            preparedStatement.setLong(1, userId);
+            preparedStatement.setLong(2, accountId);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getBoolean(1);
+                }
+                return false;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private Account toAccount(ResultSet resultSet) throws SQLException {
         return new Account(
                 resultSet.getLong("id"),
-                resultSet.getLong("user_id"),
                 resultSet.getString("name"),
                 resultSet.getString("currency"),
                 resultSet.getBigDecimal("initial_balance"),
                 null
+        );
+    }
+
+    private User toUser(ResultSet resultSet) throws SQLException {
+        return new User(
+                resultSet.getLong("id"),
+                resultSet.getString("full_name"),
+                resultSet.getString("email"),
+                resultSet.getString("password_hash"),
+                resultSet.getString("salt"),
+                resultSet.getTimestamp("registration_date").toLocalDateTime()
         );
     }
 }

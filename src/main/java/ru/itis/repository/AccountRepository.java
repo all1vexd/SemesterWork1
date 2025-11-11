@@ -1,6 +1,7 @@
 package ru.itis.repository;
 
 import ru.itis.model.Account;
+import ru.itis.model.User;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,5 +22,9 @@ public interface AccountRepository {
     void updateInitialBalance(Long accountId, BigDecimal initialBalance);
 
     void delete(Long id);
+
+    List<User> findParticipants(Long accountId);
+
+    boolean userHasAccess(Long userId, Long accountId);
 
 }

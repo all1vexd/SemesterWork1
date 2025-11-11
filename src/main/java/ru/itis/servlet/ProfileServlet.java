@@ -35,51 +35,30 @@ public class ProfileServlet extends HttpServlet {
 
         User user = (User) req.getAttribute("user");
         String action = req.getParameter("action");
-
-        if ("updateProfile".equals(action)) {
-            updateProfile(req, resp, user);
-        } else if ("changePassword".equals(action)) {
-            changePassword(req, resp, user);
-        } else {
-            doGet(req, resp);
-        }
-    }
-
-    private void updateProfile(HttpServletRequest req, HttpServletResponse resp, User user) throws ServletException, IOException {
-        String email = req.getParameter("email");
-        String fullName = req.getParameter("fullName");
-
         try {
-            userService.updateProfile(user.getId(), email, fullName);
-            User updateUser = userService.getProfile(user.getId());
-            req.setAttribute("user", updateUser);
-            req.setAttribute("success", "Профиль успешно обновлен");
+            if ("updateProfile".equals(action)) {
+                user = userService.handleUpdateProfile(
+                        req.getParameter("email"),
+                        req.getParameter("fullName"),
+                        user.getId()
+                );
+                req.setAttribute("user", user);
+                req.setAttribute("success", "Профиль успешно обновлен");
+            } else if ("changePassword".equals(action)) {
+                userService.handleChangePassword(
+                        req.getParameter("oldPassword"),
+                        req.getParameter("newPassword"),
+                        req.getParameter("confirmPassword"),
+                        user.getId()
+                );
+                req.setAttribute("success", "Пароль успешно изменен. Вы будете перенаправлены на страницу входа.");
+                req.setAttribute("redirectToLogin", true);
+            }
         } catch (Exception e) {
-            req.setAttribute("error", "Ошибка при обновлении профиля: " + e.getMessage());
+            req.getSession().setAttribute("error", e.getMessage());
         }
 
-        doGet(req, resp);
+        resp.sendRedirect(req.getContextPath() + "/profile");
     }
 
-    private void changePassword(HttpServletRequest req, HttpServletResponse resp, User user) throws ServletException, IOException {
-        String oldPassword = req.getParameter("oldPassword");
-        String newPassword = req.getParameter("newPassword");
-        String confirmPassword = req.getParameter("confirmPassword");
-
-        if (!newPassword.equals(confirmPassword)) {
-            req.setAttribute("error", "Новые пароли не совпадают");
-            doGet(req, resp);
-            return;
-        }
-
-        try {
-            userService.changePassword(user.getId(), oldPassword, newPassword);
-            req.setAttribute("success", "Пароль успешно изменен. Вы будете перенаправлены на страницу входа.");
-            req.setAttribute("redirectToLogin", true);
-        } catch (Exception e) {
-            req.setAttribute("error", "Ошибка при смене пароля: " + e.getMessage());
-        }
-
-        doGet(req, resp);
-    }
 }
