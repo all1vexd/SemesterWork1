@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="tag" tagdir="/WEB-INF/tags" %>
 
-<tag:layout title="Транзакции" additional="transactions.css">
+<tag:layout title="Транзакции" additional="transaction.css">
     <div class="transactions-container">
         <h1>Управление транзакциями</h1>
 
@@ -157,7 +157,7 @@
         </div>
 
         <div class="actions">
-            <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-outline">← На главную</a>
+            <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-outline">На главную</a>
         </div>
     </div>
 </tag:layout>

@@ -9,7 +9,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title} - Finance Manager</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
     <c:if test="${not empty additional}">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/${additional}">
     </c:if>

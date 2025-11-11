@@ -9,7 +9,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="tag" tagdir="/WEB-INF/tags" %>
-<tag:layout title="Мои счета" additional="accounts.css">
+<tag:layout title="Мои счета" additional="account.css">
     <div class="accounts-container">
         <h1>Мои счета</h1>
 

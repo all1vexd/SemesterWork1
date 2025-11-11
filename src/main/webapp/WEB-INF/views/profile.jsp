@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="tag" tagdir="/WEB-INF/tags" %>
 
-<tag:layout title="Профиль" additional="profile.css" additionalJs="profile.js">
+<tag:layout title="Профиль" additionalJs="profile.js" additional="profile.css">
     <div class="profile-container">
         <h1>Профиль пользователя</h1>
 
