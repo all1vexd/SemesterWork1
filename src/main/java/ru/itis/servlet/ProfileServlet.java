@@ -55,7 +55,7 @@ public class ProfileServlet extends HttpServlet {
                 req.setAttribute("redirectToLogin", true);
             }
         } catch (Exception e) {
-            req.getSession().setAttribute("error", e.getMessage());
+            req.setAttribute("error", e.getMessage());
         }
 
         resp.sendRedirect(req.getContextPath() + "/profile");

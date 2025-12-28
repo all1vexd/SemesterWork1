@@ -23,7 +23,7 @@
 
         <div class="stats-grid">
             <div class="stat-card balance-card">
-                <div class="stat-icon">💰</div>
+                <div class="stat-icon"></div>
                 <div class="stat-info">
                     <h3>Общий баланс</h3>
                     <div class="stat-value">
@@ -33,7 +33,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">🏦</div>
+                <div class="stat-icon"></div>
                 <div class="stat-info">
                     <h3>Счета</h3>
                     <div class="stat-value">${accounts.size()}</div>
@@ -42,7 +42,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">📊</div>
+                <div class="stat-icon"></div>
                 <div class="stat-info">
                     <h3>Активность</h3>
                     <div class="stat-value">${recentTransactions.size()}</div>
@@ -79,7 +79,7 @@
                         </c:forEach>
                         <c:if test="${empty accounts}">
                             <div class="empty-state">
-                                <div class="empty-icon">🏦</div>
+                                <div class="empty-icon"></div>
                                 <p>У вас пока нет счетов</p>
                                 <a href="${pageContext.request.contextPath}/accounts?action=create" class="btn btn-primary">
                                     Создать первый счет
@@ -138,7 +138,7 @@
                         </c:forEach>
                         <c:if test="${empty recentTransactions}">
                             <div class="empty-state">
-                                <div class="empty-icon">💸</div>
+                                <div class="empty-icon"></div>
                                 <p>Транзакций пока нет</p>
                                 <a href="${pageContext.request.contextPath}/transactions?action=create" class="btn btn-primary">
                                     Добавить транзакцию
@@ -175,7 +175,7 @@
                         </div>
                         <c:if test="${empty categorySpending}">
                             <div class="empty-state">
-                                <div class="empty-icon">📊</div>
+                                <div class="empty-icon"></div>
                                 <p>Нет данных о расходах</p>
                                 <p class="text-muted">Добавьте транзакции, чтобы увидеть статистику</p>
                             </div>
@@ -187,15 +187,15 @@
                     <h2>Быстрые действия</h2>
                     <div class="quick-actions">
                         <a href="${pageContext.request.contextPath}/transactions?action=create" class="quick-action">
-                            <div class="action-icon">➕</div>
+                            <div class="action-icon"></div>
                             <span>Новая транзакция</span>
                         </a>
                         <a href="${pageContext.request.contextPath}/accounts?action=create" class="quick-action">
-                            <div class="action-icon">🏦</div>
+                            <div class="action-icon"></div>
                             <span>Добавить счет</span>
                         </a>
                         <a href="${pageContext.request.contextPath}/categories" class="quick-action">
-                            <div class="action-icon">📂</div>
+                            <div class="action-icon"></div>
                             <span>Категории</span>
                         </a>
                     </div>
